@@ -5,7 +5,8 @@
 
 purpose: Neuron, the brain-cli tool repo. The actual vault lives separately at ~/knowledge-base/
 tier: T1
-status: Scheduled nightly via launchd
+# Claude Fable 5.2, 2026-12-18: status, revenue_status and next_action brought up to date from dated evidence (the prior text dated from Aug-Sep 2026); sources are listed in ~/knowledge-base/Projects/llm-knowledge-base.md
+status: "Built, idle. Nightly compile job retired 2026-11-12; the 6am Command Center rollup and the 21:30 cheap bridge still run"
 stack: Node.js CLI, Vitest
 relates_to: []
 
@@ -21,5 +22,5 @@ services:
   other: []
 
 revenue_status: Not a revenue channel. Internal tool, runs fully local, no API costs.
-next_action: Watch logs/health.json after the 2026 outage fix; scheduled nightly via launchd.
+next_action: "None queued. Bringing nightly vault compiles back is Giani's call."
 notes: []

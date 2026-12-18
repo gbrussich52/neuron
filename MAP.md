@@ -4,7 +4,7 @@ classification: PRIVATE
 
 # llm-knowledge-base
 
-**Tier:** T1  **Status:** Scheduled nightly via launchd
+**Tier:** T1  **Status:** Built, idle. Nightly compile job retired 2026-11-12; the 6am Command Center rollup and the 21:30 cheap bridge still run
 
 Neuron, the brain-cli tool repo. The actual vault lives separately at ~/knowledge-base/
 
@@ -33,7 +33,7 @@ No `.env*.example` file found on disk, names not on record. (This generator neve
 Not a revenue channel. Internal tool, runs fully local, no API costs.
 
 ## Next action
-Watch logs/health.json after the 2026 outage fix; scheduled nightly via launchd.
+None queued. Bringing nightly vault compiles back is Giani's call.
 
 ---
 Regenerate: `python3 scripts/map/genprojectmap.py llm-knowledge-base`. Edit `llm-knowledge-base/map.yaml` for anything wrong above, not this file.
