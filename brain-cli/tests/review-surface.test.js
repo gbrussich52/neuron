@@ -28,8 +28,9 @@ describe('collectReviewItems', () => {
       note({ classification: 'PRIVATE', trust: 'unverified', author: 'claude', captured_at: '2026-06-09' })); // missing source
     writeFileSync(join(vault, 'wiki/concepts/old.md'),
       note({ classification: 'PRIVATE', trust: 'verified', author: 'legacy', source: 'pre-neuron', verified_at: '2020-01-01' }));
+    // Claude Opus 5.6, 2026-12-22: today's date, because a fixed one passed the 180-day limit and turned this test red.
     writeFileSync(join(vault, 'wiki/concepts/ok.md'),
-      note({ classification: 'PRIVATE', trust: 'verified', author: 'giani', source: 'manual', verified_at: '2026-06-09' }));
+      note({ classification: 'PRIVATE', trust: 'verified', author: 'giani', source: 'manual', verified_at: new Date().toISOString().slice(0, 10) }));
     writeFileSync(join(vault, 'wiki/concepts/gone.md'),
       note({ classification: 'PRIVATE', trust: 'rejected', author: 'claude', source: 'session', rejected_at: '2026-06-09' }));
     const items = collectReviewItems(vault, CFG);
