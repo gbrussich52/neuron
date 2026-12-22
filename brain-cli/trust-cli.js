@@ -11,10 +11,11 @@ import { appendEntry } from './lib/approvals.js';
 import { resolveSlug } from './lib/resolveSlug.js';
 import { writeReviewIfChanged } from './review-surface.js';
 import { timestamp } from './lib/util.js';
+import { ownerId } from './lib/owner.js';
 
 const today = () => new Date().toISOString().slice(0, 10);
 const defaultVault = () => process.env.KB_DIR || join(homedir(), 'knowledge-base');
-const defaultApprover = () => process.env.NEURON_APPROVER || 'giani';
+const defaultApprover = () => process.env.NEURON_APPROVER || ownerId();
 
 /**
  * Promote a note to trust: verified and bind the approval to the current

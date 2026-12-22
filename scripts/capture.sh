@@ -41,20 +41,9 @@ fi
 ACTION="$FIRST_ARG"
 shift || true
 
-# Project alias → memory directory mapping
+# A project folder's memory, or the vault's. Claude Opus 5.6, 2026-12-22: takes any folder; the old aliases were one person's projects.
 resolve_project_memory() {
-  local project="${1:-}"
-  case "$project" in
-    pap|property-appraisal-pro)
-      echo "$HOME/project-claude/property-appraisal-pro/.claude/memory"
-      ;;
-    ft|finance-tracker)
-      echo "$HOME/project-claude/finance-tracker-v3/.claude/memory"
-      ;;
-    *)
-      echo "$KB_DIR/memory"
-      ;;
-  esac
+  if [ -d "${1:-}/.claude/memory" ]; then echo "$1/.claude/memory"; else echo "$KB_DIR/memory"; fi
 }
 
 case "$ACTION" in

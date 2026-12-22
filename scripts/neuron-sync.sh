@@ -13,12 +13,15 @@ cd "$KB_DIR"
 mkdir -p .neuron
 FLAGS="$KB_DIR/.neuron/flags.jsonl"
 LOCKDIR="$KB_DIR/.neuron/sync.lock"
-AUTHOR="${NEURON_AUTHOR:-giani}"
+# Claude Opus 5.6, 2026-12-22: names and paths come from .neuron/center.json, not from one person's folders, so every install runs the same file.
+cfg() { python3 -c 'import json,os,sys; print(os.path.expanduser(str(json.load(open(sys.argv[1])).get(sys.argv[2]) or "")))' "$KB_DIR/.neuron/center.json" "$1" 2>/dev/null; }
+AUTHOR="${NEURON_AUTHOR:-$(cfg owner | tr "[:upper:]" "[:lower:]" | tr -cd "a-z0-9-")}"; AUTHOR="${AUTHOR:-owner}"
 # Claude Opus 5.5, 2026-10-31: fall back to brain.js by absolute path. A bare `neuron`
 # is not on PATH in any shell, so trust stamping was silently skipped on every run.
 if [ -z "${NEURON_BIN:-}" ]; then
   if command -v neuron >/dev/null 2>&1; then NEURON_BIN=neuron
-  else NEURON_BIN="node $HOME/project-claude/llm-knowledge-base/brain-cli/brain.js"; fi
+  else for d in "$KB_DIR" "$HOME/neuron" "$(cfg root)/neuron" "$(cfg root)/llm-knowledge-base"; do
+    [ -f "$d/brain-cli/brain.js" ] && NEURON_BIN="node $d/brain-cli/brain.js" && break; done; fi
 fi
 
 log()  { echo "[neuron-sync] $*"; }
@@ -82,22 +85,11 @@ fi
 # 2. Apply REVIEW.md checkbox decisions + age out idle items
 # ---------------------------------------------------------------------------
 if have_neuron; then
-  run_neuron review apply --age || log "WARN: review apply failed (continuing)"
-fi
-
-# ---------------------------------------------------------------------------
-# 3. Pull (only when a remote exists; conflicts become REVIEW items)
-# ---------------------------------------------------------------------------
-if [ -n "$(git remote)" ]; then
-  if ! git pull --rebase --no-edit 2>/dev/null; then
-    git rebase --abort 2>/dev/null || true
-    flag "(repo)" "pull --rebase conflict — resolve manually, then re-run neuron-sync"
-    have_neuron && run_neuron review >/dev/null 2>&1
-    log "rebase conflict — flagged in REVIEW.md, exiting cleanly."
-    exit 0
-  fi
-else
-  log "no remote configured — local-only sync (remote arrives in Plan 4)."
+  # Claude Opus 5.6, 2026-12-22: NEURON_NO_AGE=1 (the daily job) applies his checkboxes but moves nothing. The first daily run
+  # moved 493 notes, 293 of them wiki, to Archive/ in one go. A mass move is his call, not a schedule's.
+  AGE="--age"; [ "${NEURON_NO_AGE:-0}" = 1 ] && AGE=""
+  # shellcheck disable=SC2086
+  run_neuron review apply $AGE || log "WARN: review apply failed (continuing)"
 fi
 
 # ---------------------------------------------------------------------------
@@ -205,6 +197,29 @@ else
 fi
 
 # ---------------------------------------------------------------------------
+# 6b. Pull what GitHub has and this Mac does not (conflicts become REVIEW items)
+# Claude Opus 5.6, 2026-12-22: moved here from before step 4. A pull --rebase refuses a tree with unsaved changes, and step 1
+# always makes some, so every sync with something to save stopped at a false "rebase conflict" and pushed nothing. Now it runs
+# after the commit, only when GitHub is ahead; --autostash carries the files step 4 leaves out (scripts/, Archive/).
+# ---------------------------------------------------------------------------
+if [ -n "$(git remote)" ]; then
+  if ! git fetch --quiet 2>/dev/null; then
+    flag "(repo)" "fetch failed; nothing pulled or pushed"
+    log "FETCH FAILED: flagged, exiting (commit kept local)."
+    exit 0
+  fi
+  if [ "$(git rev-list --count 'HEAD..@{u}' 2>/dev/null || echo 0)" -gt 0 ] && ! git pull --rebase --autostash --no-edit 2>/dev/null; then
+    git rebase --abort 2>/dev/null || true
+    flag "(repo)" "pull --rebase conflict — resolve manually, then re-run neuron-sync"
+    have_neuron && run_neuron review >/dev/null 2>&1
+    log "rebase conflict — flagged in REVIEW.md, exiting cleanly."
+    exit 0
+  fi
+else
+  log "no remote configured — local-only sync (remote arrives in Plan 4)."
+fi
+
+# ---------------------------------------------------------------------------
 # 7. Push (bounded retry with backoff; NEVER --force)
 # ---------------------------------------------------------------------------
 if [ -n "$(git remote)" ]; then
@@ -214,7 +229,7 @@ if [ -n "$(git remote)" ]; then
       if git push 2>/dev/null; then pushed=1; break; fi
       log "push attempt $i failed — retrying in $((i * 5))s"
       sleep $((i * 5))
-      if ! git pull --rebase --no-edit 2>/dev/null; then
+      if ! git pull --rebase --autostash --no-edit 2>/dev/null; then
         git rebase --abort 2>/dev/null || true
         flag "(repo)" "push-retry rebase conflict"
         break

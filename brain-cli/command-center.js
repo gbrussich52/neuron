@@ -1,6 +1,7 @@
 import { writeFileSync, readFileSync, existsSync } from 'fs';
 import { join } from 'path';
 import { readProjectNodes } from './projects.js';
+import { ownerName } from './lib/owner.js';
 
 // Same delimiters as knowledge-base/scripts/neuron-health.sh's BANNER_START/END —
 // that script splices an escalation banner into Command-Center.md at 03:07 when
@@ -25,7 +26,7 @@ function extractBanner(existingMd) {
   return existingMd.slice(start, sliceEnd);
 }
 
-// Claude Opus 5.6, 2026-12-22: the page is for a person now, not one long table. Giani asked for one Command Center he can
+// Claude Opus 5.6, 2026-12-22: the page is for a person now, not one long table. The owner asked for one Command Center they can
 // read: what waits on him first, then topics by kind with one short line each. The full text lives in the notes and in
 // `center.py ask`. Before, every row held the whole next_action and blocker, up to 900 characters.
 const KINDS = [['venture', 'Ventures'], ['project', 'Projects'], ['idea', 'Ideas'], ['task', 'Tasks'], ['process', 'Processes']];
@@ -53,6 +54,8 @@ function lastNews(kbDir, node, state, today) {
 }
 
 export function buildCommandCenter(kbDir, now = new Date()) {
+  const owner = ownerName(kbDir), esc = owner.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const mine = new RegExp(`\\(${esc}\\b`, 'i'), tail = new RegExp(`\\s*\\(${esc}\\b.*$`, 'i');
   const day = n => new Date(now.getTime() - n * 864e5).toLocaleDateString('en-CA');
   let nodes = readProjectNodes(kbDir)
     .filter(n => String(n.data.classification || 'PRIVATE').toUpperCase() !== 'CONFIDENTIAL');
@@ -64,7 +67,7 @@ export function buildCommandCenter(kbDir, now = new Date()) {
     return {
       ...n, kind: n.data.kind || 'project', status: n.data.status || '', news: lastNews(kbDir, n, state, day(0)),
       text: cell(String(first || '').replace(/^- /, ''), 150),
-      waits: section(n.body, 'Open items').split('\n').filter(l => /^\s*- \[ \]/.test(l) && /\(giani\b/i.test(l)),
+      waits: section(n.body, 'Open items').split('\n').filter(l => /^\s*- \[ \]/.test(l) && mine.test(l)),
     };
   }).sort((a, b) => b.news.localeCompare(a.news) || a.slug.localeCompare(b.slug));
 
@@ -73,7 +76,7 @@ export function buildCommandCenter(kbDir, now = new Date()) {
   const count = sure.reduce((n, t) => n + t.waits.length, 0);
   const old = live.reduce((n, t) => n + t.waits.length, 0) - count;
   const waiting = sure.flatMap(t => [
-    ...t.waits.slice(0, 2).map(l => `- [[${t.slug}]]: ${cell(l.replace(/^\s*- \[ \]\s*/, '').replace(/\s*\(giani\b.*$/i, ''), 140)}`),
+    ...t.waits.slice(0, 2).map(l => `- [[${t.slug}]]: ${cell(l.replace(/^\s*- \[ \]\s*/, '').replace(tail, ''), 140)}`),
     ...(t.waits.length > 2 ? [`- [[${t.slug}]]: ${t.waits.length - 2} more in the note`] : []),
   ]);
   const still = live.filter(t => ['idea', 'task'].includes(t.kind) && t.news && t.news < day(45)).reverse().slice(0, 5);
@@ -87,7 +90,7 @@ export function buildCommandCenter(kbDir, now = new Date()) {
     ...(banner ? [banner.replace(/\n+$/, '')] : []),
     '', '# Command Center', '',
     '> Generated from Projects/ every morning. Edit the notes, not this page. For the full story of one topic: `python3 ~/knowledge-base/scripts/center.py ask "<topic>"`.', '',
-    ...(waiting.length ? [`## Waits on Giani (${count})`, '', ...waiting, ...(old ? ['', `${old} older items were not confirmed lately. They are in the notes.`] : []), ''] : []),
+    ...(waiting.length ? [`## Waits on ${owner} (${count})`, '', ...waiting, ...(old ? ['', `${old} older items were not confirmed lately. They are in the notes.`] : []), ''] : []),
     ...(still.length ? ['## Still want this?', '', ...still.map(t => `- [[${t.slug}]]: nothing since ${t.news}. ${t.text}`), ''] : []),
     ...KINDS.flatMap(([k, name]) => {
       const rows = live.filter(t => t.kind === k || (k === 'project' && !KINDS.some(x => x[0] === t.kind)));

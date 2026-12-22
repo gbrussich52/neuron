@@ -32,11 +32,12 @@ jobs:
           fi
           echo "All template files have classification labels."
 
+      # Claude Opus 5.6, 2026-12-22, why: a sample string in a package README failed the check on machines with node_modules.
       - name: Scan for credential patterns
         run: |
           FOUND=0
           PATTERNS="sk-[a-zA-Z0-9]{20,}|sk_live_|sk_test_|sbp_[a-zA-Z0-9]|eyJ[a-zA-Z0-9]{20,}|ghp_[a-zA-Z0-9]|gho_[a-zA-Z0-9]"
-          if grep -rE "$PATTERNS" --include="*.md" . 2>/dev/null | grep -v '.github/' | grep -v 'classify-check.sh'; then
+          if grep -rE "$PATTERNS" --include="*.md" --exclude-dir=node_modules . 2>/dev/null | grep -v '.github/' | grep -v 'classify-check.sh'; then
             echo "::error::Credential patterns found in repository files"
             exit 1
           fi

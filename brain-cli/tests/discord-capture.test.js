@@ -5,11 +5,11 @@ describe('captureFromDiscord', () => {
   it('captures a discord message and returns a reply with link chips', async () => {
     const fakeCapture = async (text, opts) => {
       expect(opts.source).toBe('discord');
-      return { file: '/x/Inbox/n.md', title: text, slug: 'n', links: ['westchester-water', 'rental-property'] };
+      return { file: '/x/Inbox/n.md', title: text, slug: 'n', links: ['kite-shop', 'rental-property'] };
     };
     const res = await captureFromDiscord({ text: 'bundle water test + install' }, { capture: fakeCapture });
-    expect(res.reply).toBe('✓ captured → [[westchester-water]] [[rental-property]]');
-    expect(res.links).toEqual(['westchester-water', 'rental-property']);
+    expect(res.reply).toBe('✓ captured → [[kite-shop]] [[rental-property]]');
+    expect(res.links).toEqual(['kite-shop', 'rental-property']);
   });
 
   it('replies cleanly when no links found', async () => {

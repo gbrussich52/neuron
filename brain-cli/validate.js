@@ -2,7 +2,7 @@
 // (spec Components 1 + 3 + Approval Binding).
 //
 // Trust rules (fail-closed):
-//   - missing trust → born `unverified` unless author resolves to `giani`
+//   - missing trust → born `unverified` unless author is the owner (lib/owner.js)
 //   - stamping a MISSING content_hash never changes trust (grandfathered notes
 //     keep `verified` — they predate the hash convention)
 //   - a body edit after stamping re-binds trust to approvals.log: promoted only
@@ -16,6 +16,7 @@ import { parseFrontmatter, hasField, setField } from './lib/frontmatter.js';
 import { computeContentHash } from './lib/contentHash.js';
 import { latestFor } from './lib/approvals.js';
 import { walkMarkdown } from './migrate.js';
+import { ownerId } from './lib/owner.js';
 
 const today = () => new Date().toISOString().slice(0, 10);
 const defaultVault = () => process.env.KB_DIR || join(homedir(), 'knowledge-base');
@@ -51,7 +52,7 @@ export function validateFile(content, { author, relPath = '', kbDir = null } = {
 
   if (!hasField(out, 'trust')) {
     // Born verified ONLY for the user's own writes; everything else quarantines.
-    const trust = d.author === 'giani' ? 'verified' : 'unverified';
+    const trust = String(d.author || '').toLowerCase() === ownerId() ? 'verified' : 'unverified';
     out = setField(out, 'trust', trust);
     d = { ...d, trust };
     if (trust === 'verified') {

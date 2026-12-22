@@ -75,7 +75,7 @@ it('excludes CONFIDENTIAL nodes from the count', () => {
 // 09-05, 09-09, 09-10, 09-12, 09-13, 09-16: the Command-Center link in MEMORY.md
 // flipped between three and four `../` levels and was hand-fixed each time. The
 // writer was never wrong about the block, only about where the file lives:
-// `~/.claude/projects/-Users-gianibrussich-project-claude/memory` is a symlink to
+// `~/.claude/projects/<project>/memory` is a symlink to
 // `project-claude/.claude/memory`, one directory deeper, and `path.relative` is
 // lexical. Whichever path the caller passed decided which link got written.
 it('a symlinked index path yields the link the REAL file needs', () => {

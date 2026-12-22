@@ -149,7 +149,7 @@ function findMarkdownFiles() {
     join(KB_DIR, 'wiki', 'queries'),
     join(KB_DIR, 'wiki', 'sessions'),
     join(KB_DIR, 'memory'),
-    // Claude Opus 5.5, 2026-10-30: index project notes too (Giani asked). They still pass the
+    // Claude Opus 5.5, 2026-10-30: index project notes too (the owner asked). They still pass the
     // verified-only read filter, so a note shows in search only once it carries trust: verified.
     join(KB_DIR, 'Projects'),
   ];
@@ -200,7 +200,7 @@ function toStoredChunk(chunk, embedding) {
 
 // Claude Opus 5.5, 2026-10-29: model-specific prompt formats, read from embed.doc_template /
 // embed.query_prefix in neuron.config.json. embeddinggemma-2 scores +5 MRR points over the old
-// nomic setup only when given its task prompts (150-query eval, docs/embed-eval-2026-10-29.md).
+// nomic setup only when given its task prompts (150-query eval, 2026-10-29).
 // Without a template the doc side keeps the old "heading: text" form.
 function docText(chunk, cfg = loadConfig()) {
   const tpl = cfg.embed?.doc_template;

@@ -1,6 +1,6 @@
 # Getting Started with Neuron
 
-A step-by-step guide to set up your second brain. No prior experience needed.
+This guide covers the older capture and wiki commands. For the Command Center (`ask`, `note`, `new`), start with the [README](README.md).
 
 ---
 
@@ -117,7 +117,7 @@ capture.sh youtube https://youtube.com/watch?v=abc123 learning
 
 In any Claude Code session, just say:
 
-> "Add this to neuron: I realized that PFAS filtration has a 40% margin opportunity in Westchester because no local competitor offers whole-house RO systems."
+> "Add this to neuron: delta kites sell best in March, because the beach shops order for spring."
 
 Claude will file it with proper tags, classification, and wikilinks.
 

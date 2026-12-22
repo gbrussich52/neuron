@@ -11,8 +11,8 @@ function notConfidential(n) {
 
 // A relative link is only correct for the file's REAL location. `path.relative` is
 // lexical -- it never resolves symlinks -- so calling this with the legacy alias
-// ~/.claude/projects/-Users-gianibrussich-project-claude/memory (a symlink to
-// project-claude/.claude/memory, one directory deeper) produced `../../../../`,
+// ~/.claude/projects/<project>/memory (a symlink to
+// <project>/.claude/memory, one directory deeper) produced `../../../../`,
 // right for the alias and dead for the real file. That is the whole of the
 // Command-Center pointer bug that regressed six times between 09-05 and 09-16:
 // which value landed depended on which path the caller happened to pass. Resolve

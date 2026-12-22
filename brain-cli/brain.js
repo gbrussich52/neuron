@@ -635,8 +635,8 @@ async function cmdReview(args) {
 function cmdRollup() {
   const kbDir = KB_DIR;
   const indexPath = process.env.NEURON_MEMORY_INDEX
-    // Canonical since C1 (2026-09-01); old .claude/projects/.../memory path is now a symlink here.
-    || join(process.env.HOME, 'project-claude/.claude/memory/MEMORY.md');
+    // Claude Opus 5.6, 2026-12-22: the default is in the vault now, not one person's project folder. center-daily.sh passes the real one.
+    || join(kbDir, 'memory', 'MEMORY.md');
   const r = runRollup({ kbDir, indexPath });
   console.log(`✓ rollup: ${r.commandCenter}`);
   console.log(`✓ rollup: ${r.memoryIndex}`);

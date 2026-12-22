@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Claude Sonnet 5.5, 2026-12-22: one daily job for the Command Center, in place of the two per-person plists
+  (digest, rollup) that held one machine's paths. setup.sh never loads this file; you do.
+
+  How to fill and load it (macOS):
+    1. Replace the three placeholders:
+         __HOME__     your home folder, for example /Users/sam
+         __KB_DIR__   the vault you gave setup.sh, for example /Users/sam/knowledge-base
+         __NODE_DIR__ the folder that holds your node binary (run: dirname "$(command -v node)")
+       sed -e "s|__HOME__|$HOME|g" -e "s|__KB_DIR__|$HOME/knowledge-base|g" \
+           -e "s|__NODE_DIR__|$(dirname "$(command -v node)")|g" \
+           scripts/neuron-center.plist.template > ~/Library/LaunchAgents/neuron-center.plist
+    2. Make sure __KB_DIR__/scripts/center-daily.sh exists (it ships with the repo).
+    3. Load:    launchctl load ~/Library/LaunchAgents/neuron-center.plist
+       Unload:  launchctl unload ~/Library/LaunchAgents/neuron-center.plist
+    4. Test once by hand:  /bin/bash __KB_DIR__/scripts/center-daily.sh
+  On Linux, use cron instead:  0 6 * * * /bin/bash __KB_DIR__/scripts/center-daily.sh
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>neuron-center</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>__KB_DIR__/scripts/center-daily.sh</string>
+    </array>
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key>
+        <integer>6</integer>
+        <key>Minute</key>
+        <integer>0</integer>
+    </dict>
+    <key>StandardOutPath</key>
+    <string>__KB_DIR__/scripts/center-daily.out.log</string>
+    <key>StandardErrorPath</key>
+    <string>__KB_DIR__/scripts/center-daily.err.log</string>
+    <key>RunAtLoad</key>
+    <false/>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>__NODE_DIR__:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+        <key>HOME</key>
+        <string>__HOME__</string>
+        <key>KB_DIR</key>
+        <string>__KB_DIR__</string>
+    </dict>
+</dict>
+</plist>
